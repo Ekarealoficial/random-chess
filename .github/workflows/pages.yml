@@ -8,14 +8,13 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: random-chess-pages
   cancel-in-progress: false
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      publishing_mode: ${{ steps.pages.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,10 +26,22 @@ jobs:
       - run: npm run build
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
-      - uses: actions/configure-pages@v5
+      - name: Read Pages publishing mode
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/pages" --jq '"mode=" + .build_type' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.mode == 'workflow'
         with:
           path: dist
-      - name: Deploy
-        id: deployment
+  deploy:
+    needs: build
+    if: needs.build.outputs.publishing_mode == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
         uses: actions/deploy-pages@v4

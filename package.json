@@ -9,12 +9,13 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "dev:server": "node --watch --env-file-if-exists=.env server/index.js",
-    "build": "node scripts/engine.js && vite build && node scripts/offline.js",
+    "build": "npm run check && node scripts/engine.js && vite build && node scripts/offline.js",
     "predev": "node scripts/engine.js",
     "start": "node --env-file-if-exists=.env server/index.js",
     "test": "node --test tests/*.test.js",
     "test:e2e": "playwright test",
-    "publish:branch": "npm run build && node scripts/publish-branch.js"
+    "publish:branch": "npm run build && node scripts/publish-branch.js",
+    "check": "tsc --noEmit"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
