@@ -281,7 +281,7 @@ export default function Game({
         </h1>
       </div>
       <div className="game-layout">
-        <div>
+        <div className="game-stage">
           {player(top)}
           <Board
             game={g}

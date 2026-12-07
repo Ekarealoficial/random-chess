@@ -30,6 +30,7 @@ import {
 } from '../../shared/chess.js'
 import { Avatar, Piece, names } from './Piece'
 import Board from './Board'
+import { SkinStudio } from '../visual.js'
 const symbols = [Zap, Flame, Timer, Hourglass]
 const spans = ['Menos de 3 min', '3 a 9 min', '10 a 29 min', '30 min o más']
 const titles = ['Bullet', 'Blitz', 'Rapid', 'Clásico']
@@ -342,107 +343,7 @@ export function Ranking({ connected }) {
   )
 }
 export function Customize({ p, save }) {
-  const [board, B] = useState(p.board),
-    [look, L] = useState(p.look),
-    [g, G] = useState(() => new Chess()),
-    [busy, S] = useState(false)
-  return (
-    <>
-      <div className="page-title">
-        <h1>Personalización</h1>
-      </div>
-      <div className="setup-layout">
-        <section className="box form">
-          <h2>
-            <Palette /> Tablero y piezas
-          </h2>
-          <label>
-            Tablero
-            <select value={board} onChange={(e) => B(e.target.value)}>
-              {Object.keys(boards).map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <div className="swatches">
-            {Object.entries(boards).map(([n, [l, d]]) => (
-              <button
-                key={n}
-                aria-label={n}
-                title={n}
-                onClick={() => B(n)}
-                style={{
-                  background:
-                    'linear-gradient(45deg,' + l + ' 50%,' + d + ' 50%)',
-                }}
-              >
-                {board === n && <Check />}
-              </button>
-            ))}
-          </div>
-          <label>
-            Conjunto completo
-            <select
-              value={new Set(Object.values(look)).size === 1 ? look.k : ''}
-              onChange={(e) =>
-                L(Object.fromEntries(types.map((t) => [t, e.target.value])))
-              }
-            >
-              <option disabled value="">
-                Personalizado
-              </option>
-              {skins.map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <div className="fields skin-fields">
-            {types.map((t) => (
-              <label key={t}>
-                {names[t]}
-                <select
-                  value={look[t]}
-                  onChange={(e) => L({ ...look, [t]: e.target.value })}
-                >
-                  {skins.map((n) => (
-                    <option key={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-            ))}
-          </div>
-          <button
-            className="primary"
-            disabled={busy}
-            onClick={async () => {
-              S(true)
-              try {
-                await save({ look, board })
-              } finally {
-                S(false)
-              }
-            }}
-          >
-            Guardar personalización
-          </button>
-        </section>
-        <div>
-          <h2>Vista previa</h2>
-          <Board
-            game={g}
-            theme={board}
-            looks={{ w: look, b: look }}
-            onMove={(from, to, promotion) => {
-              const next = new Chess()
-              if (g.history().length) next.loadPgn(g.pgn())
-              next.move({ from, to, promotion })
-              G(next)
-            }}
-          />
-        </div>
-      </div>
-    </>
-  )
+  return <SkinStudio p={p} save={save} ui={{ React, Board, Piece, Chess, boards, skins, types, names }} />
 }
 export function Config({
   p,

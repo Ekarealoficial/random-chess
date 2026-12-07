@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { boards } from '../../shared/chess.js'
 import { Piece, names } from './Piece'
+import { useBoardMotion } from '../visual.js'
 export default function Board({
   game,
   flip = false,
@@ -34,6 +35,7 @@ export default function Board({
       [game, fen],
     ),
     cols = boards[theme] || boards['Clásico verde']
+  const markDrop = useBoardMotion(React, el, fen, flip, last)
   useEffect(() => {
     select(null)
     mark([])
@@ -107,10 +109,13 @@ export default function Board({
       return
     }
     if (to === d.from) tap(to)
-    else move(d.from, to)
+    else {
+      if (ghost?.from === d.from) markDrop(d.from, to)
+      move(d.from, to)
+    }
   }
   return (
-    <div className="board-wrap">
+    <div className={'board-wrap' + (analysis ? ' has-annotation' : '')}>
       <div
         ref={el}
         className="board"

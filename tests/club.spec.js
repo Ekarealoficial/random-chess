@@ -30,7 +30,7 @@ test('dos perfiles reales sincronizan skins, turnos, reloj, reconexión, Elo e h
       [b, 'Robot'],
     ]) {
       await route(p, 'skins')
-      await p.getByLabel('Conjunto completo').selectOption(look)
+      await p.getByRole('button', { name: 'Conjunto ' + look, exact: true }).click()
       await p.getByRole('button', { name: 'Guardar personalización' }).click()
       await expect(p.getByRole('status')).toContainText('guardados')
     }
@@ -162,4 +162,36 @@ test('tablero local móvil y motor Stockfish', async ({ page }) => {
   await expect(page.locator('.notation button').first()).toBeVisible({
     timeout: 35000,
   })
+})
+
+test('estudio visual: combina piezas y tableros con vista previa', async ({ page }) => {
+  await enter(page)
+  await route(page, 'skins')
+  await page.getByRole('button', {name:'Conjunto Doradas',exact:true}).click()
+  await expect(page.locator('[data-square="e1"] .piece')).toHaveAttribute('data-skin','Doradas')
+  await page.getByRole('button',{name:'Por pieza',exact:true}).click()
+  await page.getByRole('button',{name:'Caballo',exact:true}).click()
+  await page.getByRole('button',{name:'Caballo Robot',exact:true}).click()
+  await expect(page.locator('[data-square="b1"] .piece')).toHaveAttribute('data-skin','Robot')
+  await expect(page.locator('[data-square="e1"] .piece')).toHaveAttribute('data-skin','Doradas')
+  await page.getByRole('button',{name:'Tableros',exact:true}).click()
+  await page.getByRole('button',{name:'Tablero Azul',exact:true}).click()
+  await expect(page.getByRole('button',{name:'Tablero Azul',exact:true})).toHaveAttribute('aria-pressed','true')
+  await page.getByRole('button',{name:'Guardar personalización'}).click()
+  await expect(page.getByRole('status')).toContainText('guardados')
+})
+test('el tablero y los dos relojes caben sin desplazar la página', async ({ page }) => {
+  await enter(page)
+  await route(page,'solo')
+  await page.getByRole('button',{name:'Empezar partida'}).click()
+  for (const size of [{width:1366,height:768},{width:1024,height:600},{width:390,height:844},{width:360,height:640}]) {
+    await page.setViewportSize(size)
+    await expect(page.locator('.game-stage .board')).toBeVisible()
+    expect(await page.evaluate(()=>{
+      const rects=[...document.querySelectorAll('.game-stage .board,.game-stage .clock')].map(el=>el.getBoundingClientRect())
+      return rects.length===3 && rects.every(r=>r.top>=0 && r.bottom<=innerHeight+1 && r.left>=0 && r.right<=innerWidth+1) && document.documentElement.scrollHeight<=innerHeight+1
+    })).toBeTruthy()
+  }
+  await pick(page,'e2','e4')
+  await expect(page.locator('[data-square="e4"] .piece')).toHaveCount(1)
 })

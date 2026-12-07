@@ -316,7 +316,7 @@ function App() {
           </div>
         </div>
       </aside>
-      <div className="workspace">
+      <div className={'workspace' + (gamePage ? ' game-workspace' : '')}>
         <header>
           <div className="crumb">
             <button
