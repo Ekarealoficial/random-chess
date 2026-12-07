@@ -96,7 +96,7 @@ export function SkinStudio({ p, save, ui }) {
             card(n,board===n,n,boardSample(n,colors),()=>setBoard(n),'Tablero '+n))
             : skins.map(n=>card(n,tab==='sets'?setName===n:look[type]===n,n,
               samples(n,tab==='pieces'),
-              ()=>setLook(old=>tab==='sets'?Object.fromEntries(types.map(t=>[t,n])):{...old,[type]:n},
+              ()=>setLook(old=>tab==='sets'?Object.fromEntries(types.map(t=>[t,n])):{...old,[type]:n}),
               tab==='sets'?'Conjunto '+n:names[type]+' '+n)))),
         h('p',{className:'studio-note muted'},'Tus rivales verán las skins de tus piezas. El tablero solo cambia en tu dispositivo.')),
       h('section',{className:'box studio-preview','aria-label':'Vista previa'},
