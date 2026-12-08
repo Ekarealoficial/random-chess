@@ -1,3 +1,5 @@
+import {Recovery} from './components/Recovery'
+import {safeProfile} from './storage'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -88,7 +90,7 @@ function App() {
     D(false)
   }, [])
   const putProfile = (v) => {
-    setP(v)
+    setP(safeProfile(v))
     write('profile', v)
   }
   async function loadHistory() {
@@ -447,7 +449,7 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')).render(<App />)
+createRoot(document.getElementById('root')).render(<Recovery><App /></Recovery>)
 if (import.meta.env.PROD && 'serviceWorker' in navigator)
   window.addEventListener('load', () =>
     navigator.serviceWorker.register('./sw.js').catch(console.error),

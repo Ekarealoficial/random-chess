@@ -14,7 +14,18 @@
     <title>Random Chess · Club de ajedrez</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><section style="font:16px system-ui;padding:2rem;color:#eee;background:#202024"><h1>Random Chess</h1><p id="boot-status">Cargando el club…</p><button id="boot-retry" hidden>Recuperar el juego</button></section></div>
+    <script>
+      window.recoverChess = async function () {
+        try {
+          const base = new URL('.',location.href).href;
+          for (const reg of await navigator.serviceWorker?.getRegistrations() || []) if(reg.scope === base) await reg.unregister();
+          if ('caches' in window) for(const key of await caches.keys()) if(key.startsWith('random-chess-')) await caches.delete(key);
+        } finally {const u=new URL(location.href);u.searchParams.set('actualizar',Date.now());u.hash='inicio';location.replace(u)}
+      };
+      const showRecovery=()=>{const b=document.getElementById('boot-retry');if(b){document.getElementById('boot-status').textContent='No se pudo cargar el club.';b.hidden=false;b.onclick=window.recoverChess}};
+      addEventListener('error',showRecovery,true);setTimeout(showRecovery,9000);
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

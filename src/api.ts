@@ -1,3 +1,4 @@
+import {restoreValue} from './storage.js'
 import type { Chess } from 'chess.js'
 import { io, type Socket } from 'socket.io-client'
 import { categories, defaultLook } from '../shared/chess.js'
@@ -17,7 +18,7 @@ export const api = (
 ).replace(/\/$/, '')
 export function read<T>(key: string, def: T): T {
   try {
-    return JSON.parse(localStorage.getItem('rc:' + key) || 'null') ?? def
+    return restoreValue(key,JSON.parse(localStorage.getItem('rc:' + key) || 'null'),def)
   } catch {
     return def
   }

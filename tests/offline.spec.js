@@ -3,7 +3,7 @@ test('la PWA instalada conserva recursos y permite jugar tras recargar sin red',
   page,
   context,
 }) => {
-  const site = process.env.TEST_SITE || 'http://localhost:5183/'
+  const site = process.env.TEST_SITE || 'http://127.0.0.1:5183/'
   await page.goto(site)
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.waitForFunction(() => !!navigator.serviceWorker.controller)

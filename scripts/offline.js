@@ -17,6 +17,6 @@ const CACHE=${JSON.stringify(name)}, base=new URL('.',self.location).href;
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(${JSON.stringify(files)})).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('random-chess-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(base))return;
-e.respondWith(caches.open(CACHE).then(async c=>{if(e.request.mode==='navigate')return await c.match(base+'index.html')||fetch(e.request);const hit=await c.match(e.request,{ignoreVary:true});if(hit)return hit;const r=await fetch(e.request);if(r.ok&&e.request.url.startsWith(base+'engine/'))await c.put(e.request,r.clone());return r;}));});
+e.respondWith(caches.open(CACHE).then(async c=>{if(e.request.mode==='navigate'){try{const net=await fetch(e.request);if(net.ok)return net;}catch{}return await c.match(base+'index.html')||Response.error()}const hit=await c.match(e.request,{ignoreVary:true});if(hit)return hit;const r=await fetch(e.request);if(r.ok&&e.request.url.startsWith(base+'engine/'))await c.put(e.request,r.clone());return r;}));});
 `,
 )

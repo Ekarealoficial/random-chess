@@ -25,8 +25,8 @@ export default defineConfig({
           },
         },
         {
-          command: 'npm run build && npx --no-install vite preview --port 5183',
-          url: 'http://localhost:5183',
+          command: 'npm run build && node scripts/test-preview.js',
+          url: 'http://127.0.0.1:5183',
           reuseExistingServer: true,
         },
         {
